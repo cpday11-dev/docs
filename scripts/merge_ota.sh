@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 
-ZIP_NAME="${1:-PixelOS_cpday11-17.2-20261220-0756.zip}"
+ZIP_NAME="${1:-PixelOS_cpday11-17.2-20261220-0938.zip}"
 
 PARTS=( "${ZIP_NAME}.part"* )
 if [ ! -f "${PARTS[0]}" ]; then

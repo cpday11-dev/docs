@@ -3,7 +3,7 @@ setlocal EnableExtensions EnableDelayedExpansion
 
 set "SCRIPT_DIR=%~dp0"
 set "ZIP_NAME=%~1"
-if "%ZIP_NAME%"=="" set "ZIP_NAME=PixelOS_cpday11-17.2-20261220-0756.zip"
+if "%ZIP_NAME%"=="" set "ZIP_NAME=PixelOS_cpday11-17.2-20261220-0938.zip"
 
 pushd "%SCRIPT_DIR%" >nul
 

@@ -50,9 +50,14 @@ echo ==^> Rebooting into PixelOS 17 Recovery...
 fastboot reboot recovery || goto :fail
 
 echo ==^> Done! In Recovery:
-echo     1. First install only: Factory reset -^> Format data/factory reset
-echo     2. Apply update -^> Apply from ADB
-echo     3. Run: adb sideload PixelOS_cpday11-17.2-20261220-0756.zip
+echo     1. First time from stock ONLY ^(syncs 11 zero-filled slot _b firmware partitions^):
+echo        - Apply update -^> Apply from ADB
+echo        - Run: adb sideload copy-partitions-cpday11.zip
+echo        - Advanced -^> Reboot to recovery ^(required before A/B OTA sideload^)
+echo     2. First-time clean install only: Factory reset -^> Format data/factory reset
+echo     3. Apply update -^> Apply from ADB
+echo     4. Run: adb sideload PixelOS_cpday11-17.2-20261220-0938.zip
+echo     5. Choose No on add-ons prompt, then Reboot system now
 popd >nul
 exit /b 0
 
