@@ -7,8 +7,8 @@
 - **内核版本**：`6.12.92-android16-6-ga4392e362871-4k` (`KMI_GENERATION=6`, 362/362 模块匹配)
 - **完整包名**：`PixelOS_cpday11-17.2-20261220-0938.zip`（`2,757,514,397` 字节 / `2.57 GiB`）
 - **SHA-256**：`7d0e6176d736e13b9794cacf53b0430ff4a278b9e18d26bc903c1e62689ae072`
-- **单文件直链（推荐，Cloudflare R2）**：[PixelOS_cpday11-17.2-20261220-0938.zip](https://cpday11-ota.hcgstudio.com/pixelos/seventeen/PixelOS_cpday11-17.2-20261220-0938.zip)
-- **GitHub Release（分卷镜像 + 首刷工具）**：[pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220)
+- **完整包直链（Cloudflare R2）**：[PixelOS_cpday11-17.2-20261220-0938.zip](https://cpday11-ota.hcgstudio.com/pixelos/seventeen/PixelOS_cpday11-17.2-20261220-0938.zip)
+- **GitHub Release（首刷镜像与工具）**：[pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220)
 - **在线系统更新 (`cpday11.json`)**：已启用（**设置 → 系统 → 软件更新**）
 - **从零编译指南**：[build.md](../build.md)
 
@@ -25,52 +25,26 @@
 
 ## 2. 下载完整 OTA 包与首刷文件
 
-### 方式 A（推荐，单文件直链，免合并）
-直接从 **Cloudflare R2** 下载完整未分卷 OTA 包（支持 HTTP Range 断点续传与 PixelOS `Updater` 在线更新）：
-- `https://cpday11-ota.hcgstudio.com/pixelos/seventeen/PixelOS_cpday11-17.2-20261220-0938.zip`
-
-同时从 [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) 下载首刷所需的 `copy-partitions-cpday11.zip`、6 个 `.img` 镜像和 `flash_recovery.{sh,bat}`。
-
-### 方式 B（GitHub Release 分卷镜像）
-由于 GitHub Release 单文件上限为 2 GiB，完整包被拆分为 `.part00`（`1.8 GiB`）和 `.part01`（`828 MiB`）两卷。前往 [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) 下载全部文件到同一目录：
+1. **完整未分卷 OTA 包（Cloudflare R2 直链，支持 HTTP Range 断点续传）**：
+   - `https://cpday11-ota.hcgstudio.com/pixelos/seventeen/PixelOS_cpday11-17.2-20261220-0938.zip`
+2. **首刷镜像与脚本（GitHub Release [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220)）**，下载以下全部文件到同一目录：
 
 | 文件名 | 大小 | 说明 |
 | --- | ---: | --- |
-| `PixelOS_cpday11-17.2-20261220-0938.zip.part00` | 1.8 GiB | 完整 OTA 包第 1 卷 |
-| `PixelOS_cpday11-17.2-20261220-0938.zip.part01` | 828 MiB | 完整 OTA 包第 2 卷 |
 | `copy-partitions-cpday11.zip` | 4 KiB | 首次从原厂刷入必刷：同步 11 个非 Android 固件分区至槽位 `_b` |
 | `boot.img` | 64 MiB | 首刷用 GKI 6.12 内核 (`6.12.92-android16-6`) |
 | `init_boot.img` | 8 MiB | 首刷用 header v4 `init_boot` (`Coolpad`/`CPDAY11` + `snapuserd`) |
 | `vendor_boot.img` | 64 MiB | 首刷用 `vendor_boot`（含 120Hz 模块 + PixelOS 17 Recovery） |
 | `vbmeta.img` / `vbmeta_system.img` / `vbmeta_vendor.img` | 各 64 KiB | 首刷用 AVB 镜像（`flags=3`） |
-| `merge_ota.sh` / `merge_ota.bat` | — | 自动校验并合并两卷 OTA 包 |
 | `flash_recovery.sh` / `flash_recovery.bat` | — | 自动刷入首刷 AVB + Recovery 并重启进 Recovery |
-| `SHA256SUMS.txt` / `SHA256SUMS_ZIP.txt` | — | 分卷及工具校验值 / 合并后完整 ZIP 校验值 |
+| `SHA256SUMS.txt` / `SHA256SUMS_ZIP.txt` | — | 首刷文件校验值 / R2 完整 ZIP 校验值 |
 
-### 校验并合并分卷（仅方式 B 需要）
-
-- **Linux / macOS（推荐脚本）**：
-  ```bash
-  chmod +x merge_ota.sh flash_recovery.sh
-  ./merge_ota.sh
-  ```
-  或手动合并校验：
-  ```bash
-  sha256sum -c SHA256SUMS.txt
-  cat PixelOS_cpday11-17.2-20261220-0938.zip.part00 PixelOS_cpday11-17.2-20261220-0938.zip.part01 > PixelOS_cpday11-17.2-20261220-0938.zip
-  sha256sum -c SHA256SUMS_ZIP.txt
-  ```
-
-- **Windows（推荐脚本）**：
-  ```bat
-  merge_ota.bat
-  ```
-  或手动合并：
-  ```bat
-  copy /b PixelOS_cpday11-17.2-20261220-0938.zip.part00+PixelOS_cpday11-17.2-20261220-0938.zip.part01 PixelOS_cpday11-17.2-20261220-0938.zip
-  ```
-
-合并后完整 ZIP 的 SHA-256 应为：`7d0e6176d736e13b9794cacf53b0430ff4a278b9e18d26bc903c1e62689ae072`。
+校验命令（Linux / macOS）：
+```bash
+sha256sum -c SHA256SUMS.txt
+sha256sum -c SHA256SUMS_ZIP.txt
+```
+完整 ZIP 的 SHA-256 应为：`7d0e6176d736e13b9794cacf53b0430ff4a278b9e18d26bc903c1e62689ae072`。
 
 ---
 
@@ -79,7 +53,7 @@
 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机按住电源键 + 音量下键）。
 
 - **一键脚本**：
-  - Linux / macOS：`./flash_recovery.sh`
+  - Linux / macOS：`chmod +x flash_recovery.sh && ./flash_recovery.sh`
   - Windows：`flash_recovery.bat`
 
 - **或手动命令**（先用 `fastboot getvar current-slot` 确认活跃槽位，下方以 `a` 为例，若为 `b` 则将 `_a` 替换为 `_b`）：
