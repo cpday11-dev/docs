@@ -1,0 +1,77 @@
+# Nura Duranium (主线 Linux 7.4) 从零编译指南 — Coolpad CPDAY11
+
+本文档说明如何使用独立构建脚本仓库 [cpday11-dev/nura-duranium-build](https://github.com/cpday11-dev/nura-duranium-build) 从干净源码完全复现 Coolpad CPDAY11 的 **Nura Duranium 不可变系统镜像、签名 OTA 分片包与安卓首刷线刷包**。
+
+---
+
+## 1. 宿主机环境要求
+
+推荐在 **x86_64 Linux**（Arch Linux / Ubuntu 24.04+ / Debian 13+）上编译，至少预留 40 GB 可用磁盘空间，并安装以下工具：
+
+- `git`、`python3`、`curl`、`zip`、`zstd`、`lz4`、`dtc`、`cpio`、`gzip`
+- `aarch64-linux-gnu-gcc`（交叉编译 U-Boot）
+- `qemu-user-static`（`/usr/bin/qemu-aarch64-static`，用于 `apk.static` / `pmbootstrap`）
+- `systemd-repart`、`ukify`（`systemd-ukify`）、`mkfs.erofs`（`erofs-utils`）、`dosfstools`、`gdisk`（`sgdisk`）、`cryptsetup`（`veritysetup`）、`gnupg`
+- `mkbootimg` / `mkdtboimg`（`android-tools`）
+
+---
+
+## 2. 一键初始化与全量构建
+
+```bash
+# 1. 克隆独立构建脚本仓库
+git clone https://github.com/cpday11-dev/nura-duranium-build.git
+cd nura-duranium-build
+
+# 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、u-boot-mtk-g99）
+./scripts/setup_workspace.sh
+
+# 3. 编译全部 5 个 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档，零 .patch 文件）
+#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux + cpday11-dev/mt6789-connsys)
+#    - modemmanager (cpday11-dev/ModemManager)
+#    - nura-oobe (cpday11-dev/nura-oobe)
+#    - nura-tricks (cpday11-dev/nura-tricks)
+#    - device-coolpad-cpday11
+./scripts/build_packages.sh
+
+# 4. 交叉编译 LK 链式引导 U-Boot 并打包 Android Boot Header v4 boot/vendor_boot
+./scripts/build_uboot.sh
+
+# 5. 生成 9.00 GiB 嵌套 GPT super_duranium.img、MTK 安全稀疏 super_duranium.simg、
+#    UKI 及 GPG 签名 systemd-sysupdate 分片 OTA（内置 zstd 回路 dm-verity 校验）
+VER="$(date +%Y%m%d.%H%M)"
+sudo OTA_GPG_HOME=/path/to/your-ota-gpg ./scripts/build_duranium.sh "$VER"
+```
+
+> 若暂不需要对 OTA 进行本地签名，可省略 `OTA_GPG_HOME=...`，脚本仍会生成完整的镜像与未签名 `SHA256SUMS`。如需生成自己的 OTA 签名密钥，请将公钥导出覆盖 `keys/cpday11-duranium-ota.pub.asc` 及 `pmaports` 中 `device-coolpad-cpday11/cpday11-duranium-ota.pub.asc`。
+
+---
+
+## 3. 生成魔改 KVM `lk.img` 与安卓首刷线刷包
+
+为避免分发原厂闭源二进制，`nura-duranium-build` 提供了确定性补丁脚本 `patch_lk_kvm.py`，可在本地直接对原厂 `lk_a.img` 施加 4 字节 EL2 `hyp_unmap -> ret` 补丁：
+
+```bash
+# 对备份的原厂 lk_a.img 打入 KVM EL2 补丁
+./scripts/patch_lk_kvm.py /path/to/stock_lk_a.img ./workspace/lk_kvm.img
+
+# 打包包含魔改 lk.img、U-Boot、vbmeta*、dtbo、init_boot、super_duranium.simg 与
+# userdata_init.img 的首刷 ZIP
+LK_KVM_IMG=./workspace/lk_kvm.img \
+VBMETA_DIR=/path/to/avb_disabled_vbmeta_dir \
+  ./scripts/package_first_flash.sh "$VER"
+```
+
+产出位于：
+- 首刷线刷包：`workspace/nura-duranium-cpday11-<VER>-first-flash.zip`（及 `.sha256`）
+- OTA 分片目录：`workspace/duranium_out/out/ota/`（含 `.usr-arm64-verity.<uuid>.raw.zst`、`.usr-arm64.<uuid>.raw.zst`、`.efi`、`SHA256SUMS`、`SHA256SUMS.gpg`、`latest.json`）
+
+---
+
+## 4. 发布至 Cloudflare R2
+
+`scripts/publish_ota_r2.sh` 支持通过 S3 兼容接口（`rclone` / `aws s3`）或 `wrangler` 将 OTA 分片与首刷包同步至自定义 R2 域名（默认 `https://cpday11-ota.hcgstudio.com`）：
+
+```bash
+./scripts/publish_ota_r2.sh "$VER"
+```

@@ -1,31 +1,48 @@
 # Coolpad CPDAY11 (`MT6789`) 文档与刷入指南
 
-本仓库是 **Coolpad CPDAY11** 第三方 ROM 多系统文档中心，统一存放设备说明、刷入指南、从头编译指南及辅助脚本。
+本仓库是 **Coolpad CPDAY11** 第三方系统多形态文档中心，统一维护 **Android（PixelOS 17.2）** 与 **主线 Linux（Nura Duranium / postmarketOS）** 的设备说明、刷入指南、从零编译指南及辅助脚本。
 
 ## 设备硬件规格
 
 | 项目 | 规格 |
 | --- | --- |
 | **机型 / 代号** | Coolpad CPDAY11 (`cpday11`) |
-| **SoC** | MediaTek MT6789V/CD (6× Cortex-A55 + 2× Cortex-A76) |
-| **架构** | 64-bit only (`arm64-v8a`) |
-| **内存** | 12 GB RAM |
+| **SoC** | MediaTek MT6789V/CD / Helio G99 (6× Cortex-A55 + 2× Cortex-A76) |
+| **架构** | 64-bit only (`aarch64` / `arm64-v8a`) |
+| **内存 / 存储** | 12 GB RAM / 256 GB UFS (`4096` 字节逻辑扇区) |
 | **屏幕** | 720 × 1158 IPS LCD (`IL79505A`), 60 / 90 / 120Hz |
+| **GPU** | ARM Mali-G57 MC2 (`Panfrost`) |
 | **电池** | 2946 mAh (设计容量) |
 | **SIM / eSIM** | 双卡双待 (DSDS) + 可移动 eUICC 原生管理支持 |
-| **分区架构** | Virtual A/B (`super` 动态分区，约 9.0 GiB) |
-| **底包基线** | 原厂 Android 16 (`BP2A.250605.031.A3`) |
-| **内核 KMI ABI** | `6.12.92-android16-6` (`KMI_GENERATION=6`) |
+| **分区架构** | Virtual A/B (`super` 分区，精确 `9.00 GiB` = `9,663,676,416` 字节) |
+| **原厂底包基线** | 原厂 Android 16 (`BP2A.250605.031.A3`) |
 
-## 可用 ROM 与指南
+## 可用系统与指南
 
-| ROM | Android 版本 | 刷入指南 | 编译指南 | Release 下载 |
+| 系统 | 内核 / 基线 | 刷入指南 | 编译指南 | Release 下载 |
 | --- | --- | --- | --- | --- |
-| **PixelOS 17.2** | Android 17 QPR2 (SDK 37) | [pixelos/install.md](pixelos/install.md) | [build.md](build.md) | [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) |
+| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [nura-duranium-20261224.0600](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0600) |
+| **PixelOS 17.2** | Android 17 QPR2 (SDK 37) / GKI `6.12.92-android16-6` | [pixelos/install.md](pixelos/install.md) | [build.md](build.md) | [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) |
 
-> 后续新增其他 ROM 移植（如 LineageOS 等）时，将按独立目录扩展（例如 `lineageos/install.md`）。
+## 组织全部仓库一览
 
-## 组织全部 7 个仓库一览
+### Nura Duranium（主线 Linux 7.4）仓库
+
+所有修改的上游仓库均保留完整上游 Git 提交历史，`pmaports` 直接拉取 GitHub 归档、不包含本地 `.patch` 文件：
+
+| 仓库 | 分支 | 用途 |
+| --- | --- | --- |
+| [cpday11-dev/nura-duranium-build](https://github.com/cpday11-dev/nura-duranium-build) | `main` | 独立的一键工作区初始化、软件包/U-Boot/Duranium 镜像构建、LK KVM 补丁、首刷线刷包打包与 R2 OTA 发布脚本 |
+| [cpday11-dev/linux](https://github.com/cpday11-dev/linux) | `cpday11-7.4` | 主线 Linux 7.4 内核（Fork 自 `torvalds/linux`，含 MT6789 驱动、KVM VHE、CCCI/DPMAIF、深度待机、Tomorin/Guga 随机企鹅启动 Logo） |
+| [cpday11-dev/mt6789-connsys](https://github.com/cpday11-dev/mt6789-connsys) | `main` | 树外 MT6789 CONNSYS Wi-Fi & 蓝牙内核模块 |
+| [cpday11-dev/u-boot-mtk-g99](https://github.com/cpday11-dev/u-boot-mtk-g99) | `cpday11-chainload` | LK 链式引导 U-Boot（Fork 自 `mnnoee/u-boot-mtk-g99`，提供 UEFI / `blkmap` / LK FDT 动态合并） |
+| [cpday11-dev/ModemManager](https://github.com/cpday11-dev/ModemManager) | `cpday11` | 保留完整上游历史的 ModemManager，内置 MediaTek MT6789 CCCI 4G LTE 插件 |
+| [cpday11-dev/pmaports](https://github.com/cpday11-dev/pmaports) | `cpday11` | 保留完整上游历史的 Nura / postmarketOS `pmaports`（零本地 `.patch`，直接引用上述 GitHub 仓库） |
+| [cpday11-dev/pmbootstrap](https://github.com/cpday11-dev/pmbootstrap) | `cpday11` | 保留完整上游历史的 Nura `pmbootstrap`（含多行 `provides`/`depends` 解析修复） |
+| [cpday11-dev/nura-oobe](https://github.com/cpday11-dev/nura-oobe) | `main` | 自研触屏优先中文/英文开机引导界面（OOBE），支持内置键盘、语言切换、用户创建、可选 LUKS2 密码与容器国内源预设 |
+| [cpday11-dev/nura-tricks](https://github.com/cpday11-dev/nura-tricks) | `main` | 自研 Nura Tricks 实用工具（不可变根文件系统适配：容器内部清华 TUNA 国内源开关、AI 应用容器与原生 ARM64 Steam） |
+
+### Android（PixelOS 17.2）仓库
 
 | 仓库 | 分支 | 用途 |
 | --- | --- | --- |
@@ -34,13 +51,18 @@
 | [cpday11-dev/android_device_coolpad_cpday11](https://github.com/cpday11-dev/android_device_coolpad_cpday11) | `pixelos-17-qpr2` | 纯源码设备树（每 ROM 一个分支）+ `patches/` |
 | [cpday11-dev/proprietary_vendor_coolpad_cpday11](https://github.com/cpday11-dev/proprietary_vendor_coolpad_cpday11) | `android-17` | ROM 无关通用 Vendor 仓（MTK IMS、Recovery HAL、`202504` SELinux CIL、分片 `vendor.img` + `dlkm`） |
 | [cpday11-dev/local_manifests](https://github.com/cpday11-dev/local_manifests) | `main` | 多 ROM 编译 Manifest（`pixelos-17-qpr2.xml` 等） |
-| [cpday11-dev/ota](https://github.com/cpday11-dev/ota) | `main` | 多 ROM OTA 元数据与完整 Release 包发布 |
-| [cpday11-dev/docs](https://github.com/cpday11-dev/docs) | `main` | 多 ROM 刷入指南、从零编译指南与辅助脚本（本仓库） |
+
+### 公共仓库
+
+| 仓库 | 分支 | 用途 |
+| --- | --- | --- |
+| [cpday11-dev/ota](https://github.com/cpday11-dev/ota) | `main` | 多系统 OTA 元数据、公钥与 Release 包发布索引 |
+| [cpday11-dev/docs](https://github.com/cpday11-dev/docs) | `main` | 多系统刷入指南、从零编译指南与辅助脚本（本仓库） |
 
 ## 刷前通用前提
 
 1. **已解锁 Bootloader**（`fastboot getvar unlocked` 返回 `yes`）。
-2. **工具环境**：最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`adb` / `fastboot` ≥ r35）。Windows 用户需安装 MediaTek / Google USB 驱动，确保 `fastboot`、`fastbootd` 与 Recovery `adb sideload` 均可识别设备。
+2. **工具环境**：最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`adb` / `fastboot` ≥ r35）。Windows 用户需安装 MediaTek / Google USB 驱动。
 
 ## 免责声明
 

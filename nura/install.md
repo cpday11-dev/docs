@@ -1,0 +1,131 @@
+# Nura Duranium (主线 Linux 7.4 / Plasma Mobile) 刷入与使用指南 — Coolpad CPDAY11
+
+本文档介绍如何将 **Coolpad CPDAY11 (`MT6789`)** 从原厂 Android / PixelOS 首次线刷至 **Nura Duranium（不可变 postmarketOS / 主线 Linux 7.4）**，以及后续通过 **Discover（发现） / `updatectl`** 进行 A/B OTA 在线升级。
+
+- **当前版本**：`20261224.0600`（`edge` / `plasma-mobile`）
+- **主线内核**：Linux `7.4.0`（保留 Tomorin / Guga 每次启动随机企鹅启动 Logo）
+- **架构特性**：9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 225 GiB 独立裸 LUKS2 加密可变卷
+- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261224.0600-first-flash.zip`（`1,394,326,212` 字节 / `1.30 GiB`）
+- **首刷包 SHA-256**：`3787695f384c8c2eecb888d3f4a832ceac9155fc2a89a3587232e9f5d566109c`
+- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261224.0600-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0600/nura-duranium-cpday11-20261224.0600-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0600/nura-duranium-cpday11-20261224.0600-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261224.0600](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0600)
+- **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
+- **从零编译指南**：[build.md](build.md)
+
+---
+
+## 1. 硬件与功能支持状态
+
+| 子系统 / 功能 | 状态 | 说明 |
+| --- | :---: | --- |
+| 根文件系统 | 🟢 | 不可变只读 EROFS `/usr`（`dm-verity`）+ `userdata` 裸 LUKS2 加密 ext4，支持 A/B 原子 OTA |
+| Wi-Fi | 🟢 | MT6789 CONNSYS 树外模块（`cpday11-dev/mt6789-connsys`）+ 原厂固件自动初始化 |
+| 蓝牙 | 🟢 | CONNSYS WMT/BT + BlueZ |
+| 4G LTE | 🟢 | 内核 CCCI / DPMAIF 协议栈 + `ModemManager` 内置 `mtk-ccci` 插件 + VoLTE/IMS 与自动 APN |
+| 音频 | 🟢 | MT6789 AFE + MT6366 + AW88394 功放（外放/听筒/麦克风/通话音频 + ALSA UCM2 & PipeWire） |
+| 显示 | 🟢 | MT6789 DRM/DSI + `IL79505A` 720×1158 面板，支持 60 / 90 / 120Hz、背光调光与触控 |
+| GPU | 🟢 | ARM Mali-G57 MC2（`Panfrost` OpenGL ES 硬件加速，流畅驱动 KWin Wayland） |
+| Vulkan | 🔴 | 当前 Mesa `PanVK` 尚未在 Mali-G57 (Valhall Gen 9) 稳定启用 |
+| RTC | 🟢 | MT6358 PMIC 硬件实时时钟 |
+| 电池 | 🟢 | UPM6922 充电管理 + UPM7610 USB-C + MT6358 FGADC 电量计 |
+| 温控 | 🟢 | MT6789 LVTS + MT6358 PMIC eFuse 热区传感器 |
+| 深度待机 | 🟢 | PSCI `s2idle` 协同 ATF BL31 / SPM 低功耗挂起与唤醒 |
+| 传感器 | 🟢 | MT6789 SCP RV55 SensorHub IIO 驱动（加速度计、陀螺仪、光感、距感等） |
+| 手电筒 | 🟢 | 闪光灯 LED 节点支持，可在 Plasma Mobile 快捷面板开关 |
+| KVM 虚拟化 | 🟢 | 配套魔改 `lk.img`（保留 EL2 Hypervisor 入口）+ GICv3/EL2 虚拟定时器，支持原生 `/dev/kvm` VHE 硬件虚拟化 |
+| GPS | 🔴 | CONNSYS GNSS 驱动尚未适配 |
+| 摄像头 | 🔴 | MediaTek Seninf / CamSV / ISP 驱动尚未适配 |
+| 视频硬编解码 | 🔴 | MediaTek VCodec 主线驱动尚未适配（当前使用软件解码） |
+
+---
+
+## 2. 首次从 Android / PixelOS 线刷至 Nura Duranium
+
+> **警告**：首次从 Android 线刷 Nura Duranium 会覆盖 `lk_a`/`lk_b`、`vbmeta*`、`boot`、`vendor_boot`、`dtbo`、`init_boot`、`super`，并**清空 `userdata` 分区**。刷入前请务必备份手机中的个人数据！
+
+### 2.1 刷前准备
+
+1. 确认 Bootloader 已解锁（`fastboot getvar unlocked` 返回 `yes`）。
+2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
+3. 下载首刷压缩包并校验 SHA-256：
+   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0600/nura-duranium-cpday11-20261224.0600-first-flash.zip`
+   - GitHub Release：[nura-duranium-20261224.0600](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0600)
+
+压缩包内包含全部必需镜像与跨平台脚本：
+
+| 文件名 | 说明 |
+| --- | --- |
+| `lk.img` | **魔改 KVM 版 MediaTek LK**（仅 4 字节 EL2 `hyp_unmap -> ret` 补丁，保留 EL2 以启用 `/dev/kvm`，同时刷入 `lk_a` 与 `lk_b`） |
+| `boot_uboot.img` | LK 链式引导 U-Boot（Android Boot Header v4） |
+| `vendor_boot_uboot.img` | 配套主线 DTB（无填充 DT table 头） |
+| `dtbo.img` / `init_boot.img` | 空 Overlay / 空 Header v4 Ramdisk，避免原厂 Android 覆盖主线启动 |
+| `vbmeta.img` / `vbmeta_system.img` / `vbmeta_vendor.img` | 关闭 AVB 校验镜像（`flags=3`） |
+| `super_duranium.simg` | 适配 MTK fastboot 的稀疏 Duranium 不可变系统镜像（内含 ESP + 只读 `/usr` + `dm-verity` + 空备用槽位 B） |
+| `userdata_init.img` | 64 KiB 首启哨兵镜像，首次开机自动在设备端生成独立随机 LUKS2 密钥并格式化 225 GiB ext4 |
+| `flash_nura.sh` / `flash_nura.bat` | Linux/macOS 与 Windows 一键线刷脚本 |
+| `SHA256SUMS.txt` / `MANIFEST.txt` | 全部单文件校验和与构建清单 |
+
+### 2.2 执行线刷
+
+1. 解压压缩包并校验文件完整性（Linux / macOS）：
+   ```bash
+   unzip nura-duranium-cpday11-20261224.0600-first-flash.zip
+   cd release_first_flash_20261224.0600
+   sha256sum -c SHA256SUMS.txt
+   ```
+2. 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机长按 **电源键 + 音量下键**），连接电脑。
+3. 运行一键线刷脚本（确认提示后输入 `YES`）：
+   - **Linux / macOS**：
+     ```bash
+     chmod +x flash_nura.sh
+     ./flash_nura.sh
+     ```
+   - **Windows**：双击或命令行运行 `flash_nura.bat`。
+
+脚本会自动识别当前活跃槽位（`_a` 或 `_b`），依次刷入 `lk_a`/`lk_b`、`vbmeta*`、U-Boot、空 `dtbo`/`init_boot`、`super_duranium.simg` 与 `userdata_init.img`，完成后自动重启进入 Nura Duranium。
+
+---
+
+## 3. 首次启动：中文 OOBE 与 Nura Tricks
+
+1. **启动画面**：屏幕将依次显示 U-Boot UEFI 引导日志与主线内核的 **Tomorin / Guga 随机企鹅启动 Logo**；首次开机时 initrd 会在约 5 秒内自动为当前设备生成独立的 LUKS2 加密卷并初始化 `/var` 与 `/home`。
+2. **Nura OOBE（自研触屏开机引导）**：
+   - 支持 **简体中文 / 繁體中文 / English** 实时切换，自带触屏软键盘（也支持 USB 外接键盘）；
+   - 按向导设置系统语言、用户名与登录密码；
+   - 可选设置 **LUKS2 磁盘加密解锁密码**（也可跳过保持无密码自动解锁）；
+   - 可直接勾选 **容器内部默认使用清华大学 TUNA 国内源**。
+   - 提交后自动应用系统与 Plasma Mobile 中文环境并进入桌面。
+3. **Nura Tricks（应用与容器工具）**：
+   - 由于 Duranium 的 `/usr` 根文件系统为不可变只读分区，宿主机不再修改 APK 源；
+   - 在桌面的 **Nura Tricks** 中，提供 **「容器内部使用国内源（清华 TUNA）」** 开关（无需 root 密码即可一键切换，自动同步 Distrobox / Podman 内的 Ubuntu APT 镜像源）；
+   - 同时支持一键安装/管理容器化 AI 应用（Antigravity、ChatGPT、DSH Desktop）与原生 ARM64 Steam。
+
+---
+
+## 4. 在线系统更新（A/B OTA）
+
+Nura Duranium 使用原生 `systemd-sysupdate` 机制实现无缝 A/B 原子升级：更新包自动下载、校验 GPG 签名（`/usr/lib/systemd/import-pubring.pgp` 与 `/etc/systemd/import-pubring.pgp`）并写入非活跃槽位，**不会修改用户数据**，重启失败可自动回退旧版本。
+
+- **图形前端（推荐）**：打开桌面上的 **Discover（发现）→ 更新**，检测到新版本后点击更新，完成后重启生效；后台通知器 `org.kde.discover.notifier` 也会在有新版本时自动弹窗提醒。
+- **命令行前端**：
+  ```bash
+  # 检查可用更新
+  updatectl check
+  # 查看当前与可用版本
+  updatectl list
+  # 下载、验签并写入备用槽位
+  sudo updatectl update
+  # 重启切换到新槽位
+  sudo reboot
+  ```
+
+---
+
+## 5. 实用提示与回退 Android
+
+- **进入 U-Boot 控制台**：开机过程按住 **音量上键** 可停留在 U-Boot 控制台（同时开启屏幕显示与 USB CDC ACM 串口），支持 `fastboot` 与 `umsrun`（USB 大容量存储模式）。
+- **USB 网络与 SSH**：插入电脑后手机会通过 USB NCM 暴露 `172.16.42.1`，可直接使用 OOBE 创建的账号 `ssh <用户名>@172.16.42.1`。
+- **回退到 PixelOS 17.2 或原厂 Android 16**：
+  1. 进入 Bootloader Fastboot（在系统内执行 `sudo reboot bootloader`，或在关机状态下按住 **电源键 + 音量下键**）；
+  2. 按 [PixelOS 刷入指南](../pixelos/install.md) 刷入 PixelOS Recovery 并 `adb sideload` 完整包（或刷回原厂 `boot`、`init_boot`、`vendor_boot`、`dtbo`、`vbmeta*` 与原厂 `super.img` 后 `fastboot -w`）；
+  3. 魔改 KVM `lk.img` 仅取消了跳转内核前的 EL2 卸载调用，如需彻底还原也可在 Fastboot 中刷回原厂 `lk_a.img` 至 `lk_a`/`lk_b`。
