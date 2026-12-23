@@ -2,13 +2,13 @@
 
 本文档介绍如何将 **Coolpad CPDAY11 (`MT6789`)** 从原厂 Android / PixelOS 首次线刷至 **Nura Duranium（不可变 postmarketOS / 主线 Linux 7.4）**，以及后续通过 **Discover（发现） / `updatectl`** 进行 A/B OTA 在线升级。
 
-- **当前版本**：`20261224.0600`（`edge` / `plasma-mobile`）
-- **主线内核**：Linux `7.4.0`（保留 Tomorin / Guga 每次启动随机企鹅启动 Logo）
-- **架构特性**：9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 225 GiB 独立裸 LUKS2 加密可变卷
-- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261224.0600-first-flash.zip`（`1,394,326,212` 字节 / `1.30 GiB`）
-- **首刷包 SHA-256**：`3787695f384c8c2eecb888d3f4a832ceac9155fc2a89a3587232e9f5d566109c`
-- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261224.0600-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0600/nura-duranium-cpday11-20261224.0600-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0600/nura-duranium-cpday11-20261224.0600-first-flash.zip.sha256)）
-- **GitHub Release**：[nura-duranium-20261224.0600](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0600)
+- **当前版本**：`20261224.0650`（`edge` / `plasma-mobile`，**已实机验证清 `userdata` 首刷、自动 LUKS2 初始化、中文 Nura OOBE 与桌面启动**）
+- **主线内核**：Linux `7.4.0`
+- **架构特性**：9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 独立裸 LUKS2 加密可变卷（按设备实际存储容量自动铺满）
+- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261224.0650-first-flash.zip`（`1,394,298,000` 字节 / `1.30 GiB`）
+- **首刷包 SHA-256**：`3909d1682af8816f8172d2fc12e675920b1c9e043d7408a145c8fa35f7c1f550`
+- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261224.0650-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0650/nura-duranium-cpday11-20261224.0650-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0650/nura-duranium-cpday11-20261224.0650-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261224.0650](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0650)
 - **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
 - **从零编译指南**：[build.md](build.md)
 
@@ -48,8 +48,8 @@
 1. 确认 Bootloader 已解锁（`fastboot getvar unlocked` 返回 `yes`）。
 2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
 3. 下载首刷压缩包并校验 SHA-256：
-   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0600/nura-duranium-cpday11-20261224.0600-first-flash.zip`
-   - GitHub Release：[nura-duranium-20261224.0600](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0600)
+   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0650/nura-duranium-cpday11-20261224.0650-first-flash.zip`
+   - GitHub Release：[nura-duranium-20261224.0650](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0650)
 
 压缩包内包含全部必需镜像与跨平台脚本：
 
@@ -61,7 +61,7 @@
 | `dtbo.img` / `init_boot.img` | 空 Overlay / 空 Header v4 Ramdisk，避免原厂 Android 覆盖主线启动 |
 | `vbmeta.img` / `vbmeta_system.img` / `vbmeta_vendor.img` | 关闭 AVB 校验镜像（`flags=3`） |
 | `super_duranium.simg` | 适配 MTK fastboot 的稀疏 Duranium 不可变系统镜像（内含 ESP + 只读 `/usr` + `dm-verity` + 空备用槽位 B） |
-| `userdata_init.img` | 64 KiB 首启哨兵镜像，首次开机自动在设备端生成独立随机 LUKS2 密钥并格式化 225 GiB ext4 |
+| `userdata_init.img` | 64 KiB 首启哨兵镜像，首次开机自动在设备端生成独立随机 LUKS2 密钥，并按设备实际 `userdata` 分区容量自适应格式化为 ext4 |
 | `flash_nura.sh` / `flash_nura.bat` | Linux/macOS 与 Windows 一键线刷脚本 |
 | `SHA256SUMS.txt` / `MANIFEST.txt` | 全部单文件校验和与构建清单 |
 
@@ -69,8 +69,8 @@
 
 1. 解压压缩包并校验文件完整性（Linux / macOS）：
    ```bash
-   unzip nura-duranium-cpday11-20261224.0600-first-flash.zip
-   cd release_first_flash_20261224.0600
+   unzip nura-duranium-cpday11-20261224.0650-first-flash.zip
+   cd release_first_flash_20261224.0650
    sha256sum -c SHA256SUMS.txt
    ```
 2. 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机长按 **电源键 + 音量下键**），连接电脑。
@@ -88,7 +88,7 @@
 
 ## 3. 首次启动：中文 OOBE 与 Nura Tricks
 
-1. **启动画面**：屏幕将依次显示 U-Boot UEFI 引导日志与主线内核的 **Tomorin / Guga 随机企鹅启动 Logo**；首次开机时 initrd 会在约 5 秒内自动为当前设备生成独立的 LUKS2 加密卷并初始化 `/var` 与 `/home`。
+1. **首次初始化**：开机引导进入主线内核后，initrd 会在约 5 秒内自动为当前设备生成独立的 LUKS2 加密卷，并按设备实际 `userdata` 容量初始化 ext4 根文件系统。
 2. **Nura OOBE（自研触屏开机引导）**：
    - 支持 **简体中文 / 繁體中文 / English** 实时切换，自带触屏软键盘（也支持 USB 外接键盘）；
    - 按向导设置系统语言、用户名与登录密码；
