@@ -26,11 +26,14 @@ cd nura-duranium-build
 # 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、u-boot-mtk-g99）
 ./scripts/setup_workspace.sh
 
-# 3. 编译全部 5 个 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档，零 .patch 文件）
+# 3. 编译全部 8 个 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums，零本地 .patch 文件）
 #    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux + cpday11-dev/mt6789-connsys)
+#    - mesa-vulkan-panfrost (cpday11-dev/mali-panvk，PanVK Valhall v9 JM / Mali-G57 Vulkan 1.4 驱动)
 #    - modemmanager (cpday11-dev/ModemManager)
 #    - nura-oobe (cpday11-dev/nura-oobe)
 #    - nura-tricks (cpday11-dev/nura-tricks)
+#    - plasma-nm (cpday11-dev/plasma-nm)
+#    - plasma-mobile (cpday11-dev/plasma-mobile)
 #    - device-coolpad-cpday11
 ./scripts/build_packages.sh
 

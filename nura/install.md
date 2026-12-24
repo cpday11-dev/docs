@@ -2,13 +2,13 @@
 
 本文档介绍如何将 **Coolpad CPDAY11 (`MT6789`)** 从原厂 Android / PixelOS 首次线刷至 **Nura Duranium（不可变 postmarketOS / 主线 Linux 7.4）**，以及后续通过 **Discover（发现） / `updatectl`** 进行 A/B OTA 在线升级。
 
-- **当前版本**：`20261224.0650`（`edge` / `plasma-mobile`，**已实机验证清 `userdata` 首刷、自动 LUKS2 初始化、中文 Nura OOBE 与桌面启动**）
+- **当前版本**：`20261224.1800`（`edge` / `plasma-mobile`，**已实机验证前后双摄、PanVK Vulkan、LTE 自动驻网、中文 Nura OOBE 与 A/B OTA**）
 - **主线内核**：Linux `7.4.0`
 - **架构特性**：9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 独立裸 LUKS2 加密可变卷（按设备实际存储容量自动铺满）
-- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261224.0650-first-flash.zip`（`1,394,298,000` 字节 / `1.30 GiB`）
-- **首刷包 SHA-256**：`3909d1682af8816f8172d2fc12e675920b1c9e043d7408a145c8fa35f7c1f550`
-- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261224.0650-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0650/nura-duranium-cpday11-20261224.0650-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0650/nura-duranium-cpday11-20261224.0650-first-flash.zip.sha256)）
-- **GitHub Release**：[nura-duranium-20261224.0650](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0650)
+- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261224.1800-first-flash.zip`（`1,394,214,993` 字节 / `1.30 GiB`）
+- **首刷包 SHA-256**：`a49c4650fe278d431a626c82648f081253e031d0d3e55577313a7c5b6ee5d78a`
+- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261224.1800-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.1800/nura-duranium-cpday11-20261224.1800-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.1800/nura-duranium-cpday11-20261224.1800-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261224.1800](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.1800)
 - **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
 - **从零编译指南**：[build.md](build.md)
 
@@ -25,7 +25,7 @@
 | 音频 | 🟢 | MT6789 AFE + MT6366 + AW88394 功放（外放/听筒/麦克风/通话音频 + ALSA UCM2 & PipeWire） |
 | 显示 | 🟢 | MT6789 DRM/DSI + `IL79505A` 720×1158 面板，支持 60 / 90 / 120Hz、背光调光与触控 |
 | GPU | 🟢 | ARM Mali-G57 MC2（`Panfrost` OpenGL ES 硬件加速，流畅驱动 KWin Wayland） |
-| Vulkan | 🔴 | 当前 Mesa `PanVK` 尚未在 Mali-G57 (Valhall Gen 9) 稳定启用 |
+| Vulkan | 🟢 | Mesa `PanVK` Valhall v9 JM 独立 Vulkan 1.4 ICD（`cpday11-dev/mali-panvk`，预装 `vulkan-tools`） |
 | RTC | 🟢 | MT6358 PMIC 硬件实时时钟 |
 | 电池 | 🟢 | UPM6922 充电管理 + UPM7610 USB-C + MT6358 FGADC 电量计 |
 | 温控 | 🟢 | MT6789 LVTS + MT6358 PMIC eFuse 热区传感器 |
@@ -34,7 +34,7 @@
 | 手电筒 | 🟢 | 闪光灯 LED 节点支持，可在 Plasma Mobile 快捷面板开关 |
 | KVM 虚拟化 | 🟢 | 配套魔改 `lk.img`（保留 EL2 Hypervisor 入口）+ GICv3/EL2 虚拟定时器，支持原生 `/dev/kvm` VHE 硬件虚拟化 |
 | GPS | 🔴 | CONNSYS GNSS 驱动尚未适配 |
-| 摄像头 | 🔴 | MediaTek Seninf / CamSV / ISP 驱动尚未适配 |
+| 摄像头 | 🟢 | 后置 `SC5000CS`（4096×3072）+ `GT9772` 自动对焦 / 前置 `OV8856`（3280×2464），MT6789 `SENINF`/`CAMSV` + `libcamera` Panfrost GPU SoftISP（`plasma-camera` 前后双摄已实机验证） |
 | 视频硬编解码 | 🔴 | MediaTek VCodec 主线驱动尚未适配（当前使用软件解码） |
 
 ---
@@ -48,8 +48,8 @@
 1. 确认 Bootloader 已解锁（`fastboot getvar unlocked` 返回 `yes`）。
 2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
 3. 下载首刷压缩包并校验 SHA-256：
-   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.0650/nura-duranium-cpday11-20261224.0650-first-flash.zip`
-   - GitHub Release：[nura-duranium-20261224.0650](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0650)
+   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.1800/nura-duranium-cpday11-20261224.1800-first-flash.zip`
+   - GitHub Release：[nura-duranium-20261224.1800](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.1800)
 
 压缩包内包含全部必需镜像与跨平台脚本：
 
@@ -69,8 +69,8 @@
 
 1. 解压压缩包并校验文件完整性（Linux / macOS）：
    ```bash
-   unzip nura-duranium-cpday11-20261224.0650-first-flash.zip
-   cd release_first_flash_20261224.0650
+   unzip nura-duranium-cpday11-20261224.1800-first-flash.zip
+   cd release_first_flash_20261224.1800
    sha256sum -c SHA256SUMS.txt
    ```
 2. 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机长按 **电源键 + 音量下键**），连接电脑。
@@ -94,7 +94,7 @@
    - 按向导设置系统语言、用户名与登录密码；
    - 可选设置 **LUKS2 磁盘加密解锁密码**（也可跳过保持无密码自动解锁）；
    - 可直接勾选 **容器内部默认使用清华大学 TUNA 国内源**。
-   - 提交后自动应用系统与 Plasma Mobile 中文环境并进入桌面。
+   - 提交后自动应用系统与 Plasma Mobile 中文环境（选择中文时自动在 `plasma-keyboard` 中同时启用中文与英文输入法）并进入桌面。
 3. **Nura Tricks（应用与容器工具）**：
    - 由于 Duranium 的 `/usr` 根文件系统为不可变只读分区，宿主机不再修改 APK 源；
    - 在桌面的 **Nura Tricks** 中，提供 **「容器内部使用国内源（清华 TUNA）」** 开关（无需 root 密码即可一键切换，自动同步 Distrobox / Podman 内的 Ubuntu APT 镜像源）；

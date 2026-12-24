@@ -11,7 +11,7 @@
 | **架构** | 64-bit only (`aarch64` / `arm64-v8a`) |
 | **内存 / 存储** | 12 GB RAM / UFS（`4096` 字节逻辑扇区，不同存储容量版本均自适应） |
 | **屏幕** | 720 × 1158 IPS LCD (`IL79505A`), 60 / 90 / 120Hz |
-| **GPU** | ARM Mali-G57 MC2 (`Panfrost`) |
+| **GPU** | ARM Mali-G57 MC2 (`Panfrost` OpenGL ES + `PanVK` Vulkan 1.4) |
 | **电池** | 2946 mAh (设计容量) |
 | **SIM / eSIM** | 双卡双待 (DSDS) + 可移动 eUICC 原生管理支持 |
 | **分区架构** | Virtual A/B (`super` 分区，精确 `9.00 GiB` = `9,663,676,416` 字节) |
@@ -21,7 +21,7 @@
 
 | 系统 | 内核 / 基线 | 刷入指南 | 编译指南 | Release 下载 |
 | --- | --- | --- | --- | --- |
-| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [nura-duranium-20261224.0650](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.0650) |
+| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [nura-duranium-20261224.1800](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.1800) |
 | **PixelOS 17.2** | Android 17 QPR2 (SDK 37) / GKI `6.12.92-android16-6` | [pixelos/install.md](pixelos/install.md) | [build.md](build.md) | [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) |
 
 ## 组织全部仓库一览
@@ -33,13 +33,16 @@
 | 仓库 | 分支 | 用途 |
 | --- | --- | --- |
 | [cpday11-dev/nura-duranium-build](https://github.com/cpday11-dev/nura-duranium-build) | `main` | 独立的一键工作区初始化、软件包/U-Boot/Duranium 镜像构建、LK KVM 补丁、首刷线刷包打包与 R2 OTA 发布脚本 |
-| [cpday11-dev/linux](https://github.com/cpday11-dev/linux) | `cpday11-7.4` | 主线 Linux 7.4 内核（Fork 自 `torvalds/linux`，含 MT6789 驱动、KVM VHE、CCCI/DPMAIF、深度待机支持） |
+| [cpday11-dev/linux](https://github.com/cpday11-dev/linux) | `cpday11-7.4` | 主线 Linux 7.4 内核（Fork 自 `torvalds/linux`，含 MT6789 驱动、双摄 SENINF/CAMSV/SC5000CS/OV8856/GT9772、KVM VHE、CCCI/DPMAIF、深度待机支持） |
 | [cpday11-dev/mt6789-connsys](https://github.com/cpday11-dev/mt6789-connsys) | `main` | 树外 MT6789 CONNSYS Wi-Fi & 蓝牙内核模块 |
 | [cpday11-dev/u-boot-mtk-g99](https://github.com/cpday11-dev/u-boot-mtk-g99) | `cpday11-chainload` | LK 链式引导 U-Boot（Fork 自 `mnnoee/u-boot-mtk-g99`，提供 UEFI / `blkmap` / LK FDT 动态合并） |
-| [cpday11-dev/ModemManager](https://github.com/cpday11-dev/ModemManager) | `cpday11` | 保留完整上游历史的 ModemManager，内置 MediaTek MT6789 CCCI 4G LTE 插件 |
+| [cpday11-dev/mali-panvk](https://github.com/cpday11-dev/mali-panvk) | `cpday11` | Mesa PanVK Vulkan 驱动（Fork 自 `JimVulkan/mali-panvk`，含 Mali-G57 Valhall v9 JM 与 Panfrost DRM 修复） |
+| [cpday11-dev/ModemManager](https://github.com/cpday11-dev/ModemManager) | `cpday11` | 保留完整上游历史的 ModemManager，内置 MediaTek MT6789 CCCI 4G LTE 插件与 PDN/APN 稳定性修复 |
+| [cpday11-dev/plasma-mobile](https://github.com/cpday11-dev/plasma-mobile) | `cpday11-6.8.4` | 保留完整上游历史的 Plasma Mobile（含 Qt 6.12 任务切换器、快捷面板与状态栏修复） |
+| [cpday11-dev/plasma-nm](https://github.com/cpday11-dev/plasma-nm) | `cpday11-6.8.4` | 保留完整上游历史的 Plasma NM（含移动 Wi-Fi / 蜂窝数据开关与双接口扫描修复） |
 | [cpday11-dev/pmaports](https://github.com/cpday11-dev/pmaports) | `cpday11` | 保留完整上游历史的 Nura / postmarketOS `pmaports`（零本地 `.patch`，直接引用上述 GitHub 仓库） |
 | [cpday11-dev/pmbootstrap](https://github.com/cpday11-dev/pmbootstrap) | `cpday11` | 保留完整上游历史的 Nura `pmbootstrap`（含多行 `provides`/`depends` 解析修复） |
-| [cpday11-dev/nura-oobe](https://github.com/cpday11-dev/nura-oobe) | `main` | 自研触屏优先中文/英文开机引导界面（OOBE），支持内置键盘、语言切换、用户创建、可选 LUKS2 密码与容器国内源预设 |
+| [cpday11-dev/nura-oobe](https://github.com/cpday11-dev/nura-oobe) | `main` | 自研触屏优先中文/英文开机引导界面（OOBE），支持内置键盘、语言切换、中文自动启用中英双输入法、用户创建、可选 LUKS2 密码与容器国内源预设 |
 | [cpday11-dev/nura-tricks](https://github.com/cpday11-dev/nura-tricks) | `main` | 自研 Nura Tricks 实用工具（不可变根文件系统适配：容器内部清华 TUNA 国内源开关、AI 应用容器与原生 ARM64 Steam） |
 
 ### Android（PixelOS 17.2）仓库
