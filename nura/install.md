@@ -2,13 +2,13 @@
 
 本文档介绍如何将 **Coolpad CPDAY11 (`MT6789`)** 从原厂 Android / PixelOS 首次线刷至 **Nura Duranium（不可变 postmarketOS / 主线 Linux 7.4）**，以及后续通过 **Discover（发现） / `updatectl`** 进行 A/B OTA 在线升级。
 
-- **当前版本**：`20261224.1800`（`edge` / `plasma-mobile`，**已实机验证前后双摄、PanVK Vulkan、LTE 自动驻网、中文 Nura OOBE 与 A/B OTA**）
-- **主线内核**：Linux `7.4.0`
+- **当前版本**：`20261225.0148`（`edge` / `plasma-mobile`，**已实机验证 Vulkan 1.4 CTS 100% 通过、前后双摄、LTE 自动驻网、中文 Nura OOBE 与签名 A/B OTA**）
+- **主线内核**：Linux `7.4.0`（含 Panfrost 显式 `VM_BIND` v1.8 与 `MFG_TIMESTAMP` GPU 时间戳时钟）
 - **架构特性**：9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 独立裸 LUKS2 加密可变卷（按设备实际存储容量自动铺满）
-- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261224.1800-first-flash.zip`（`1,394,214,993` 字节 / `1.30 GiB`）
-- **首刷包 SHA-256**：`a49c4650fe278d431a626c82648f081253e031d0d3e55577313a7c5b6ee5d78a`
-- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261224.1800-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.1800/nura-duranium-cpday11-20261224.1800-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.1800/nura-duranium-cpday11-20261224.1800-first-flash.zip.sha256)）
-- **GitHub Release**：[nura-duranium-20261224.1800](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.1800)
+- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261225.0148-first-flash.zip`（`1,541,484,615` 字节 / `1.44 GiB`）
+- **首刷包 SHA-256**：`b9e5753c0a9d10b498f6781eb14dd707bd694367c74db8d47d5d770f58447e46`
+- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261225.0148-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0148/nura-duranium-cpday11-20261225.0148-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0148/nura-duranium-cpday11-20261225.0148-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261225.0148](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0148)
 - **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
 - **从零编译指南**：[build.md](build.md)
 
@@ -25,7 +25,7 @@
 | 音频 | 🟢 | MT6789 AFE + MT6366 + AW88394 功放（外放/听筒/麦克风/通话音频 + ALSA UCM2 & PipeWire） |
 | 显示 | 🟢 | MT6789 DRM/DSI + `IL79505A` 720×1158 面板，支持 60 / 90 / 120Hz、背光调光与触控 |
 | GPU | 🟢 | ARM Mali-G57 MC2（`Panfrost` OpenGL ES 硬件加速，流畅驱动 KWin Wayland） |
-| Vulkan | 🟢 | Mesa `PanVK` Valhall v9 JM 独立 Vulkan 1.4 ICD（`cpday11-dev/mali-panvk`，预装 `vulkan-tools`） |
+| Vulkan | 🟢 | Mesa `PanVK` Valhall v9 JM 独立 Vulkan 1.4 ICD（`mesa-vulkan-panfrost r7` + 同步容器用 Ubuntu 24.04 glibc 版 + 内核 `VM_BIND` v1.8 与 `MFG_TIMESTAMP`），**实机 Khronos Vulkan CTS `1.4.7.2` 有效通过率 100.00%（0 Fail / 0 GPU 缺页）**，详见下方 [1.1 节](#11-vulkan-14-cts-与-vkpeak-实机验证) |
 | RTC | 🟢 | MT6358 PMIC 硬件实时时钟 |
 | 电池 | 🟢 | UPM6922 充电管理 + UPM7610 USB-C + MT6358 FGADC 电量计 |
 | 温控 | 🟢 | MT6789 LVTS + MT6358 PMIC eFuse 热区传感器 |
@@ -36,6 +36,33 @@
 | GPS | 🔴 | CONNSYS GNSS 驱动尚未适配 |
 | 摄像头 | 🟢 | 后置 `SC5000CS`（4096×3072）+ `GT9772` 自动对焦 / 前置 `OV8856`（3280×2464），MT6789 `SENINF`/`CAMSV` + `libcamera` Panfrost GPU SoftISP（`plasma-camera` 前后双摄已实机验证） |
 | 视频硬编解码 | 🔴 | MediaTek VCodec 主线驱动尚未适配（当前使用软件解码） |
+
+### 1.1 Vulkan 1.4 CTS 与 `vkpeak` 实机验证
+
+测试环境：Coolpad CPDAY11（Mali-G57 MC2 @ 1.10 GHz），Nura Duranium `20261225.0148`（Linux `7.4.0` + 预装 `/usr/lib/libvulkan_panfrost.so`，`mesa-vulkan-panfrost 999927.0.0_git20261216-r7`，Vulkan API `1.4.370`，无任何环境变量覆盖），测试套件为 **Khronos Vulkan CTS `1.4.7.2`**：
+
+| 测试集 | 用例总数 | 通过 (`Pass`) | 不支持 (`NotSupported`) | 失败 / 崩溃 (`Fail`/`Crash`) | 有效通过率（不含 `NotSupported`） |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| **CTS Pass 1**（13 个核心特性大类，`cts_new_features.txt`） | 5,576 | **3,488** | 2,088 | **0** | **100.00%**（修复前 `94.35%`） |
+| **CTS Pass 2**（34 个全覆盖抽样大类，`cts_broad_sample.txt`） | 6,190 | **2,298** | 3,892 | **0** | **100.00%**（修复前 `95.21%`） |
+| **Arm Mali Waiver #4936 专项全集**（`waivers.xml` 全部 `MIRRORED_REPEAT` + 大偏移用例） | 504 | **504** | 0 | **0** | **100.00%**（已通过 NIR 软件绕过硬件勘误） |
+| **自研 Vulkan 1.4 回归集**（`vk_full_test` 43 + `vk_test_r2` 9 + `vk_test_r3` 18，非 root 与 root 双跑） | 70 | **70** | 0 | **0** | **100.00%**（内核 `dmesg` GPU 缺页 `0`） |
+
+> **说明**：
+> - `NotSupported` 表示 Mali-G57 Valhall v9 硬件本身不具备的可选特性/扩展/格式（如光线追踪、FP64 等），属于标准跳过项；在所有受支持用例中均达到 **100.00% 通过、0 豁免（Waived）、0 GPU 硬件缺页**。
+> - 针对 Arm Mali Valhall v9 硅片硬件勘误（Khronos CTS Waiver #4936：`MIRRORED_REPEAT` 采样器配合 `|offset| >= mip_extent` 偏移），驱动内置了零常驻开销的 NIR 软件降级绕过，使 504 项受影响用例无需豁免即可 100% 实机通过。
+> - 同期同步编译了 Ubuntu 24.04 glibc 版 `/usr/lib/nura-glibc-vulkan/libvulkan_panfrost.so`（`GLIBC <= 2.38`），供 `nura-tricks` 内的 Steam / DXVK 及容器化应用直接使用。
+> - `panvk` 目前仍为开源社区驱动（尚未向 Khronos 提交官方认证，运行时会打印上游测试提示）。
+
+**`vkpeak` 实机峰值算力与带宽（Mali-G57 MC2 @ 1.10 GHz，PanVK `r7`）**：
+
+| 基准项 | 实测成绩 | 硬件理论峰值利用率 |
+| --- | :---: | :---: |
+| `fp32-scalar` / `fp32-vec4` | **70.27** / **67.75 GFLOPS** | **99.8%**（理论 `70.40 GFLOPS`） |
+| `fp16-scalar` / `fp16-vec4` | **69.95** / **138.11 GFLOPS** | **98.1%**（理论 `140.80 GFLOPS`） |
+| `int8-dotprod` | **281.36 GIOPS** | **99.9%**（理论 `281.60 GIOPS`） |
+| `int32-vec4` / `int16-vec4` | **17.54** / **35.10 GIOPS** | 满载 |
+| `copy-h2d` / `copy-d2d` / `copy-h2h` / `copy-d2h` | **6.45** / **6.27** / **5.22** / **1.34 GB/s** | 共享 LPDDR4X 内存带宽 |
 
 ---
 
@@ -48,8 +75,8 @@
 1. 确认 Bootloader 已解锁（`fastboot getvar unlocked` 返回 `yes`）。
 2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
 3. 下载首刷压缩包并校验 SHA-256：
-   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261224.1800/nura-duranium-cpday11-20261224.1800-first-flash.zip`
-   - GitHub Release：[nura-duranium-20261224.1800](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.1800)
+   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0148/nura-duranium-cpday11-20261225.0148-first-flash.zip`
+   - GitHub Release：[nura-duranium-20261225.0148](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0148)
 
 压缩包内包含全部必需镜像与跨平台脚本：
 
@@ -69,8 +96,8 @@
 
 1. 解压压缩包并校验文件完整性（Linux / macOS）：
    ```bash
-   unzip nura-duranium-cpday11-20261224.1800-first-flash.zip
-   cd release_first_flash_20261224.1800
+   unzip nura-duranium-cpday11-20261225.0148-first-flash.zip
+   cd release_first_flash_20261225.0148
    sha256sum -c SHA256SUMS.txt
    ```
 2. 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机长按 **电源键 + 音量下键**），连接电脑。

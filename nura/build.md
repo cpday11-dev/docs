@@ -13,6 +13,7 @@
 - `qemu-user-static`（`/usr/bin/qemu-aarch64-static`，用于 `apk.static` / `pmbootstrap`）
 - `systemd-repart`、`ukify`（`systemd-ukify`）、`mkfs.erofs`（`erofs-utils`）、`dosfstools`、`gdisk`（`sgdisk`）、`cryptsetup`（`veritysetup`）、`gnupg`
 - `mkbootimg` / `mkdtboimg`（`android-tools`）
+- `podman` 或 `docker`（用于 `build_panvk_glibc.sh` 在缓存的 Ubuntu 24.04 容器中可重复交叉编译容器用 glibc 版 PanVK v9 驱动）
 
 ---
 
@@ -28,7 +29,8 @@ cd nura-duranium-build
 
 # 3. 编译全部 8 个 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums，零本地 .patch 文件）
 #    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux + cpday11-dev/mt6789-connsys)
-#    - mesa-vulkan-panfrost (cpday11-dev/mali-panvk，PanVK Valhall v9 JM / Mali-G57 Vulkan 1.4 驱动)
+#    - mesa-vulkan-panfrost (cpday11-dev/mali-panvk，宿主机 musl 版 PanVK Valhall v9 JM / Mali-G57 Vulkan 1.4 驱动)
+#    - panvk_glibc_out (build_panvk_glibc.sh 交叉编译的 Ubuntu 24.04 glibc 版 libvulkan_panfrost.so，供 nura-tricks Steam/DXVK 容器使用)
 #    - modemmanager (cpday11-dev/ModemManager)
 #    - nura-oobe (cpday11-dev/nura-oobe)
 #    - nura-tricks (cpday11-dev/nura-tricks)

@@ -11,7 +11,7 @@
 | **架构** | 64-bit only (`aarch64` / `arm64-v8a`) |
 | **内存 / 存储** | 12 GB RAM / UFS（`4096` 字节逻辑扇区，不同存储容量版本均自适应） |
 | **屏幕** | 720 × 1158 IPS LCD (`IL79505A`), 60 / 90 / 120Hz |
-| **GPU** | ARM Mali-G57 MC2 (`Panfrost` OpenGL ES + `PanVK` Vulkan 1.4) |
+| **GPU** | ARM Mali-G57 MC2（`Panfrost` OpenGL ES + `PanVK` Vulkan 1.4，实机 CTS `1.4.7.2` 有效通过率 100%） |
 | **电池** | 2946 mAh (设计容量) |
 | **SIM / eSIM** | 双卡双待 (DSDS) + 可移动 eUICC 原生管理支持 |
 | **分区架构** | Virtual A/B (`super` 分区，精确 `9.00 GiB` = `9,663,676,416` 字节) |
@@ -21,7 +21,7 @@
 
 | 系统 | 内核 / 基线 | 刷入指南 | 编译指南 | Release 下载 |
 | --- | --- | --- | --- | --- |
-| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [nura-duranium-20261224.1800](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261224.1800) |
+| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [nura-duranium-20261225.0148](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0148) |
 | **PixelOS 17.2** | Android 17 QPR2 (SDK 37) / GKI `6.12.92-android16-6` | [pixelos/install.md](pixelos/install.md) | [build.md](build.md) | [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) |
 
 ## 组织全部仓库一览
@@ -36,7 +36,7 @@
 | [cpday11-dev/linux](https://github.com/cpday11-dev/linux) | `cpday11-7.4` | 主线 Linux 7.4 内核（Fork 自 `torvalds/linux`，含 MT6789 驱动、双摄 SENINF/CAMSV/SC5000CS/OV8856/GT9772、KVM VHE、CCCI/DPMAIF、深度待机支持） |
 | [cpday11-dev/mt6789-connsys](https://github.com/cpday11-dev/mt6789-connsys) | `main` | 树外 MT6789 CONNSYS Wi-Fi & 蓝牙内核模块 |
 | [cpday11-dev/u-boot-mtk-g99](https://github.com/cpday11-dev/u-boot-mtk-g99) | `cpday11-chainload` | LK 链式引导 U-Boot（Fork 自 `mnnoee/u-boot-mtk-g99`，提供 UEFI / `blkmap` / LK FDT 动态合并） |
-| [cpday11-dev/mali-panvk](https://github.com/cpday11-dev/mali-panvk) | `cpday11` | Mesa PanVK Vulkan 驱动（Fork 自 `JimVulkan/mali-panvk`，含 Mali-G57 Valhall v9 JM 与 Panfrost DRM 修复） |
+| [cpday11-dev/mali-panvk](https://github.com/cpday11-dev/mali-panvk) | `cpday11` | Mesa PanVK Vulkan 1.4 驱动（Fork 自 `JimVulkan/mali-panvk`，含 Mali-G57 Valhall v9 JM 修复、Waiver #4936 软件绕过，实机 Vulkan CTS `1.4.7.2` 100% 通过） |
 | [cpday11-dev/ModemManager](https://github.com/cpday11-dev/ModemManager) | `cpday11` | 保留完整上游历史的 ModemManager，内置 MediaTek MT6789 CCCI 4G LTE 插件与 PDN/APN 稳定性修复 |
 | [cpday11-dev/plasma-mobile](https://github.com/cpday11-dev/plasma-mobile) | `cpday11-6.8.4` | 保留完整上游历史的 Plasma Mobile（含 Qt 6.12 任务切换器、快捷面板与状态栏修复） |
 | [cpday11-dev/plasma-nm](https://github.com/cpday11-dev/plasma-nm) | `cpday11-6.8.4` | 保留完整上游历史的 Plasma NM（含移动 Wi-Fi / 蜂窝数据开关与双接口扫描修复） |
