@@ -2,13 +2,13 @@
 
 本文档介绍如何将 **Coolpad CPDAY11 (`MT6789`)** 从原厂 Android / PixelOS 首次线刷至 **Nura Duranium（不可变 postmarketOS / 主线 Linux 7.4）**，以及后续通过 **Discover（发现） / `updatectl`** 进行 A/B OTA 在线升级。
 
-- **当前版本**：`20261225.0148`（`edge` / `plasma-mobile`，**已实机验证 Vulkan 1.4 CTS 100% 通过、前后双摄、LTE 自动驻网、中文 Nura OOBE 与签名 A/B OTA**）
-- **主线内核**：Linux `7.4.0`（含 Panfrost 显式 `VM_BIND` v1.8 与 `MFG_TIMESTAMP` GPU 时间戳时钟）
-- **架构特性**：9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 独立裸 LUKS2 加密可变卷（按设备实际存储容量自动铺满）
-- **首刷线刷包（含魔改 KVM `lk.img`）**：`nura-duranium-cpday11-20261225.0148-first-flash.zip`（`1,541,484,615` 字节 / `1.44 GiB`）
-- **首刷包 SHA-256**：`b9e5753c0a9d10b498f6781eb14dd707bd694367c74db8d47d5d770f58447e46`
-- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261225.0148-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0148/nura-duranium-cpday11-20261225.0148-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0148/nura-duranium-cpday11-20261225.0148-first-flash.zip.sha256)）
-- **GitHub Release**：[nura-duranium-20261225.0148](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0148)
+- **当前版本**：`20261225.0518`（`edge` / `plasma-mobile`，**全栈主线树内 MT6789 CONNSYS Wi-Fi/蓝牙驱动、默认 EDK2 UEFI 引导、Vulkan 1.4 CTS 100% 通过、前后双摄、LTE 自动驻网、中文 Nura OOBE 与签名 A/B OTA**）
+- **主线内核**：Linux `7.4.0`（`linux-postmarketos-mediatek-g99 7.4-r12`，全栈树内 CONNSYS Wi-Fi/BT、Panfrost 显式 `VM_BIND` v1.8 与 `MFG_TIMESTAMP` GPU 时间戳时钟）
+- **引导架构**：魔改 KVM `lk.img` 链式引导 **EDK2 / Project Mu（Silicium UEFI）** → `systemd-boot` → UKI，搭配 9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 独立裸 LUKS2 加密可变卷（按设备实际存储容量自动铺满）
+- **首刷线刷包（含魔改 KVM `lk.img` 与 EDK2 UEFI）**：`nura-duranium-cpday11-20261225.0518-first-flash.zip`（`1,539,914,065` 字节 / `1.43 GiB`）
+- **首刷包 SHA-256**：`262b0c55fd694a839f4f57d838b8aae43a04c5ee941381fa8c83fccd94355d5e`
+- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261225.0518-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0518/nura-duranium-cpday11-20261225.0518-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0518/nura-duranium-cpday11-20261225.0518-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261225.0518](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0518)
 - **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
 - **从零编译指南**：[build.md](build.md)
 
@@ -19,8 +19,8 @@
 | 子系统 / 功能 | 状态 | 说明 |
 | --- | :---: | --- |
 | 根文件系统 | 🟢 | 不可变只读 EROFS `/usr`（`dm-verity`）+ `userdata` 裸 LUKS2 加密 ext4，支持 A/B 原子 OTA |
-| Wi-Fi | 🟢 | MT6789 CONNSYS 树外模块（`cpday11-dev/mt6789-connsys`）+ 原厂固件自动初始化 |
-| 蓝牙 | 🟢 | CONNSYS WMT/BT + BlueZ |
+| Wi-Fi | 🟢 | 主线树内 `mtk-connsys` + `mtk-connsys-wifi`（`mac80211`，2.4 GHz & 5 GHz HT40 WPA2/WPA3，实测 5 GHz 66.7 Mbps，自动读取每台设备只读 `nvdata` 射频校准） |
+| 蓝牙 | 🟢 | 主线树内 `btmtk_stp`（原生 BlueZ Classic + BLE 5.0，自动读取每台设备只读 `nvdata` 出厂 BD_ADDR） |
 | 4G LTE | 🟢 | 内核 CCCI / DPMAIF 协议栈 + `ModemManager` 内置 `mtk-ccci` 插件 + VoLTE/IMS 与自动 APN |
 | 音频 | 🟢 | MT6789 AFE + MT6366 + AW88394 功放（外放/听筒/麦克风/通话音频 + ALSA UCM2 & PipeWire） |
 | 显示 | 🟢 | MT6789 DRM/DSI + `IL79505A` 720×1158 面板，支持 60 / 90 / 120Hz、背光调光与触控 |
@@ -75,16 +75,16 @@
 1. 确认 Bootloader 已解锁（`fastboot getvar unlocked` 返回 `yes`）。
 2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
 3. 下载首刷压缩包并校验 SHA-256：
-   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0148/nura-duranium-cpday11-20261225.0148-first-flash.zip`
-   - GitHub Release：[nura-duranium-20261225.0148](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0148)
+   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0518/nura-duranium-cpday11-20261225.0518-first-flash.zip`
+   - GitHub Release：[nura-duranium-20261225.0518](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0518)
 
 压缩包内包含全部必需镜像与跨平台脚本：
 
 | 文件名 | 说明 |
 | --- | --- |
 | `lk.img` | **魔改 KVM 版 MediaTek LK**（仅 4 字节 EL2 `hyp_unmap -> ret` 补丁，保留 EL2 以启用 `/dev/kvm`，同时刷入 `lk_a` 与 `lk_b`） |
-| `boot_uboot.img` | LK 链式引导 U-Boot（Android Boot Header v4） |
-| `vendor_boot_uboot.img` | 配套主线 DTB（无填充 DT table 头） |
+| `boot_edk2.img` | LK 链式引导 **EDK2 / Project Mu（Silicium UEFI）**（Android Boot Header v4，含原生 MT6789 UFS、nested GPT 自动识别与 `systemd-boot` 引导） |
+| `vendor_boot_edk2.img` | 配套主线 DTB（无填充 DT table 头，供 LK 注入动态 `mblock`/`videolfb`/CONNSYS/Modem 内存节点） |
 | `dtbo.img` / `init_boot.img` | 空 Overlay / 空 Header v4 Ramdisk，避免原厂 Android 覆盖主线启动 |
 | `vbmeta.img` / `vbmeta_system.img` / `vbmeta_vendor.img` | 关闭 AVB 校验镜像（`flags=3`） |
 | `super_duranium.simg` | 适配 MTK fastboot 的稀疏 Duranium 不可变系统镜像（内含 ESP + 只读 `/usr` + `dm-verity` + 空备用槽位 B） |
@@ -96,8 +96,8 @@
 
 1. 解压压缩包并校验文件完整性（Linux / macOS）：
    ```bash
-   unzip nura-duranium-cpday11-20261225.0148-first-flash.zip
-   cd release_first_flash_20261225.0148
+   unzip nura-duranium-cpday11-20261225.0518-first-flash.zip
+   cd release_first_flash_20261225.0518
    sha256sum -c SHA256SUMS.txt
    ```
 2. 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机长按 **电源键 + 音量下键**），连接电脑。
@@ -109,7 +109,7 @@
      ```
    - **Windows**：双击或命令行运行 `flash_nura.bat`。
 
-脚本会自动识别当前活跃槽位（`_a` 或 `_b`），依次刷入 `lk_a`/`lk_b`、`vbmeta*`、U-Boot、空 `dtbo`/`init_boot`、`super_duranium.simg` 与 `userdata_init.img`，完成后自动重启进入 Nura Duranium。
+脚本会自动识别当前活跃槽位（`_a` 或 `_b`），依次刷入 `lk_a`/`lk_b`、`vbmeta*`、EDK2 UEFI（`boot_edk2.img` + `vendor_boot_edk2.img`）、空 `dtbo`/`init_boot`、`super_duranium.simg` 与 `userdata_init.img`，完成后自动重启进入 Nura Duranium。
 
 ---
 
@@ -150,7 +150,7 @@ Nura Duranium 使用原生 `systemd-sysupdate` 机制实现无缝 A/B 原子升�
 
 ## 5. 实用提示与回退 Android
 
-- **进入 U-Boot 控制台**：开机过程按住 **音量上键** 可停留在 U-Boot 控制台（同时开启屏幕显示与 USB CDC ACM 串口），支持 `fastboot` 与 `umsrun`（USB 大容量存储模式）。
+- **进入 EDK2 UEFI 菜单 / Fastboot**：开机出现 Project Renegade Logo 时按 **侧边快捷键（GPIO43，对应 Esc）** 或 **音量上/下键 + 电源键** 可进入 UEFI 菜单（支持 UEFI Shell 与一键重启进入 Fastboot）。
 - **USB 网络与 SSH**：插入电脑后手机会通过 USB NCM 暴露 `172.16.42.1`，可直接使用 OOBE 创建的账号 `ssh <用户名>@172.16.42.1`。
 - **回退到 PixelOS 17.2 或原厂 Android 16**：
   1. 进入 Bootloader Fastboot（在系统内执行 `sudo reboot bootloader`，或在关机状态下按住 **电源键 + 音量下键**）；

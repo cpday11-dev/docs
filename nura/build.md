@@ -27,8 +27,8 @@ cd nura-duranium-build
 # 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、u-boot-mtk-g99）
 ./scripts/setup_workspace.sh
 
-# 3. 编译全部 8 个 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums，零本地 .patch 文件）
-#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux + cpday11-dev/mt6789-connsys)
+# 3. 编译全部 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums）
+#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux，已内置全栈树内 CONNSYS Wi-Fi/BT、VM_BIND v1.8 与 GPU 时间戳，零本地补丁、零树外模块)
 #    - mesa-vulkan-panfrost (cpday11-dev/mali-panvk，宿主机 musl 版 PanVK Valhall v9 JM / Mali-G57 Vulkan 1.4 驱动)
 #    - panvk_glibc_out (build_panvk_glibc.sh 交叉编译的 Ubuntu 24.04 glibc 版 libvulkan_panfrost.so，供 nura-tricks Steam/DXVK 容器使用)
 #    - modemmanager (cpday11-dev/ModemManager)
@@ -39,8 +39,8 @@ cd nura-duranium-build
 #    - device-coolpad-cpday11
 ./scripts/build_packages.sh
 
-# 4. 交叉编译 LK 链式引导 U-Boot 并打包 Android Boot Header v4 boot/vendor_boot
-./scripts/build_uboot.sh
+# 4. 准备 EDK2 UEFI boot_edk2_release.img 与 vendor_boot_edk2.img（或使用 legacy ./scripts/build_uboot.sh）
+#    将 EDK2 导出镜像放入 workspace/edk2_out/（或通过 EDK2_OUT 指定路径）
 
 # 5. 生成 9.00 GiB 嵌套 GPT super_duranium.img、MTK 安全稀疏 super_duranium.simg、
 #    UKI 及 GPG 签名 systemd-sysupdate 分片 OTA（内置 zstd 回路 dm-verity 校验）
@@ -60,8 +60,9 @@ sudo OTA_GPG_HOME=/path/to/your-ota-gpg ./scripts/build_duranium.sh "$VER"
 # 对备份的原厂 lk_a.img 打入 KVM EL2 补丁
 ./scripts/patch_lk_kvm.py /path/to/stock_lk_a.img ./workspace/lk_kvm.img
 
-# 打包包含魔改 lk.img、U-Boot、vbmeta*、dtbo、init_boot、super_duranium.simg 与
-# userdata_init.img 的首刷 ZIP
+# 打包包含魔改 lk.img、EDK2 UEFI（boot_edk2.img / vendor_boot_edk2.img）、vbmeta*、
+# dtbo、init_boot、super_duranium.simg 与 userdata_init.img 的首刷 ZIP
+EDK2_OUT=/path/to/edk2/export \
 LK_KVM_IMG=./workspace/lk_kvm.img \
 VBMETA_DIR=/path/to/avb_disabled_vbmeta_dir \
   ./scripts/package_first_flash.sh "$VER"
