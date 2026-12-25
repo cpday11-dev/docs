@@ -24,7 +24,7 @@
 git clone https://github.com/cpday11-dev/nura-duranium-build.git
 cd nura-duranium-build
 
-# 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、Mu-Silicium、u-boot-mtk-g99）
+# 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、edk2-mt6789、u-boot-mtk-g99）
 ./scripts/setup_workspace.sh
 
 # 3. 编译全部 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums）
@@ -39,7 +39,7 @@ cd nura-duranium-build
 #    - device-coolpad-cpday11
 ./scripts/build_packages.sh
 
-# 4. 编译默认 EDK2 / Project Mu UEFI（cpday11-dev/Mu-Silicium，自动拉取未修改的上游 submodule 并导出至 workspace/edk2_out/）
+# 4. 编译默认 EDK2 / Project Mu UEFI（cpday11-dev/edk2-mt6789，自动拉取未修改的上游 submodule 并导出至 workspace/edk2_out/）
 #    如需编译备用 U-Boot，可运行 ./scripts/build_uboot.sh
 ./scripts/build_edk2.sh
 
