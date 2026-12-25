@@ -28,7 +28,8 @@ cd nura-duranium-build
 ./scripts/setup_workspace.sh
 
 # 3. 编译全部 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums）
-#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux，已内置全栈树内 CONNSYS Wi-Fi/BT、VM_BIND v1.8 与 GPU 时间戳，零本地补丁、零树外模块)
+#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux，已内置全栈树内 CONNSYS Wi-Fi/BT/GPS、mt6789-vdec/mt6789-venc 硬件编解码、VM_BIND v1.8 与 GPU 时间戳，零本地补丁、零树外模块)
+#    - opengps-mtk (开源 MediaTek CONNSYS GPS 定位引擎，含 MT6789 最小 FE08 共存配置与 Geoclue NMEA socket 补丁)
 #    - mesa-vulkan-panfrost (cpday11-dev/mali-panvk，宿主机 musl 版 PanVK Valhall v9 JM / Mali-G57 Vulkan 1.4 驱动)
 #    - panvk_glibc_out (build_panvk_glibc.sh 交叉编译的 Ubuntu 24.04 glibc 版 libvulkan_panfrost.so，供 nura-tricks Steam/DXVK 容器使用)
 #    - modemmanager (cpday11-dev/ModemManager)

@@ -2,13 +2,13 @@
 
 本文档介绍如何将 **Coolpad CPDAY11 (`MT6789`)** 从原厂 Android / PixelOS 首次线刷至 **Nura Duranium（不可变 postmarketOS / 主线 Linux 7.4）**，以及后续通过 **Discover（发现） / `updatectl`** 进行 A/B OTA 在线升级。
 
-- **当前版本**：`20261225.0518`（`edge` / `plasma-mobile`，**全栈主线树内 MT6789 CONNSYS Wi-Fi/蓝牙驱动、默认 EDK2 UEFI 引导、Vulkan 1.4 CTS 100% 通过、前后双摄、LTE 自动驻网、中文 Nura OOBE 与签名 A/B OTA**）
-- **主线内核**：Linux `7.4.0`（`linux-postmarketos-mediatek-g99 7.4-r12`，全栈树内 CONNSYS Wi-Fi/BT、Panfrost 显式 `VM_BIND` v1.8 与 `MFG_TIMESTAMP` GPU 时间戳时钟）
+- **当前版本**：`20261225.2105`（`edge` / `plasma-mobile`，**MT6789 硬件视频编解码 `mt6789-vdec`/`mt6789-venc` + Firefox 硬解、树内 CONNSYS GPS + 开源 `opengps-mtk` + Geoclue、全栈树内 Wi-Fi/蓝牙并发共存、连接 USB 自动防休眠、默认 EDK2 UEFI 引导、Vulkan 1.4 CTS 100% 通过、前后双摄、LTE 自动驻网与签名 A/B OTA**）
+- **主线内核**：Linux `7.4.0`（`linux-postmarketos-mediatek-g99 7.4-r13`，含 `mt6789-vdec`/`mt6789-venc` 硬件视频编解码、全栈树内 CONNSYS Wi-Fi/BT/GPS、Panfrost 显式 `VM_BIND` v1.8 与 `MFG_TIMESTAMP` GPU 时间戳时钟）
 - **引导架构**：魔改 KVM `lk.img` 链式引导 **EDK2 / Project Mu（Silicium UEFI）** → `systemd-boot` → UKI，搭配 9.00 GiB `super` 内嵌 4K 扇区 GPT（512 MiB ESP + A/B 双槽只读 EROFS `/usr` + `dm-verity` 完整性校验）+ `userdata` 独立裸 LUKS2 加密可变卷（按设备实际存储容量自动铺满）
-- **首刷线刷包（含魔改 KVM `lk.img` 与 EDK2 UEFI）**：`nura-duranium-cpday11-20261225.0518-first-flash.zip`（`1,539,914,065` 字节 / `1.43 GiB`）
-- **首刷包 SHA-256**：`262b0c55fd694a839f4f57d838b8aae43a04c5ee941381fa8c83fccd94355d5e`
-- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261225.0518-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0518/nura-duranium-cpday11-20261225.0518-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0518/nura-duranium-cpday11-20261225.0518-first-flash.zip.sha256)）
-- **GitHub Release**：[nura-duranium-20261225.0518](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0518)
+- **首刷线刷包（含魔改 KVM `lk.img` 与 EDK2 UEFI）**：`nura-duranium-cpday11-20261225.2105-first-flash.zip`（`1,554,028,065` 字节 / `1.45 GiB`）
+- **首刷包 SHA-256**：`368beee6500ee7b809aaa5da20bc1b075145330904278ad663b802ce85a46d8f`
+- **Cloudflare R2 直链**：[nura-duranium-cpday11-20261225.2105-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.2105/nura-duranium-cpday11-20261225.2105-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.2105/nura-duranium-cpday11-20261225.2105-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261225.2105](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.2105)
 - **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
 - **从零编译指南**：[build.md](build.md)
 
@@ -29,13 +29,13 @@
 | RTC | 🟢 | MT6358 PMIC 硬件实时时钟 |
 | 电池 | 🟢 | UPM6922 充电管理 + UPM7610 USB-C + MT6358 FGADC 电量计 |
 | 温控 | 🟢 | MT6789 LVTS + MT6358 PMIC eFuse 热区传感器 |
-| 深度待机 | 🟢 | PSCI `s2idle` 协同 ATF BL31 / SPM 低功耗挂起与唤醒 |
+| 深度待机 | 🟢 | PSCI `s2idle` 协同 ATF BL31 / SPM 低功耗挂起与唤醒；连接 USB 时由 `cpday11-usb-awake` 自动保持唤醒防休眠 |
 | 传感器 | 🟢 | MT6789 SCP RV55 SensorHub IIO 驱动（加速度计、陀螺仪、光感、距感等） |
 | 手电筒 | 🟢 | 闪光灯 LED 节点支持，可在 Plasma Mobile 快捷面板开关 |
 | KVM 虚拟化 | 🟢 | 配套魔改 `lk.img`（保留 EL2 Hypervisor 入口）+ GICv3/EL2 虚拟定时器，支持原生 `/dev/kvm` VHE 硬件虚拟化 |
-| GPS | 🔴 | CONNSYS GNSS 驱动尚未适配 |
+| GPS | 🟢 | 主线树内 `mtk-connsys-gps`（`/dev/stpgps` + `VCN28` + `GPIO25` LNA）+ 预装开源定位引擎 `opengps-mtk`（MT6789 最小 `FE08` 配置，与双频 Wi-Fi/蓝牙完全共存）+ Geoclue NMEA socket（`/run/opengps/nmea.sock`）接入 |
 | 摄像头 | 🟢 | 后置 `SC5000CS`（4096×3072）+ `GT9772` 自动对焦 / 前置 `OV8856`（3280×2464），MT6789 `SENINF`/`CAMSV` + `libcamera` Panfrost GPU SoftISP（`plasma-camera` 前后双摄已实机验证） |
-| 视频硬编解码 | 🔴 | MediaTek VCodec 主线驱动尚未适配（当前使用软件解码） |
+| 视频硬编解码 | 🟢 | 主线树内 V4L2 M2M 硬件解码 `mt6789-vdec`（`/dev/video3`，H.264 / HEVC / VP9 / VP8，支持零拷贝 DMA-BUF 导出与 Firefox `V4L2_SUPPORTED=TRUE` 硬解）+ 硬件编码 `mt6789-venc`（`/dev/video2`，H.264 / HEVC / VP8，720p H.264/HEVC 编解码环回实测 >100 fps，1080p VP9 50.9 fps） |
 
 ### 1.1 Vulkan 1.4 CTS 与 `vkpeak` 实机验证
 
@@ -75,8 +75,8 @@
 1. 确认 Bootloader 已解锁（`fastboot getvar unlocked` 返回 `yes`）。
 2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
 3. 下载首刷压缩包并校验 SHA-256：
-   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.0518/nura-duranium-cpday11-20261225.0518-first-flash.zip`
-   - GitHub Release：[nura-duranium-20261225.0518](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.0518)
+   - R2 直链：`https://cpday11-ota.hcgstudio.com/nura/duranium/releases/20261225.2105/nura-duranium-cpday11-20261225.2105-first-flash.zip`
+   - GitHub Release：[nura-duranium-20261225.2105](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261225.2105)
 
 压缩包内包含全部必需镜像与跨平台脚本：
 
@@ -96,8 +96,8 @@
 
 1. 解压压缩包并校验文件完整性（Linux / macOS）：
    ```bash
-   unzip nura-duranium-cpday11-20261225.0518-first-flash.zip
-   cd release_first_flash_20261225.0518
+   unzip nura-duranium-cpday11-20261225.2105-first-flash.zip
+   cd release_first_flash_20261225.2105
    sha256sum -c SHA256SUMS.txt
    ```
 2. 手机进入 Bootloader Fastboot 模式（`adb reboot bootloader` 或关机长按 **电源键 + 音量下键**），连接电脑。
