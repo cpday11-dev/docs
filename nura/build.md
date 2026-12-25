@@ -27,17 +27,20 @@ cd nura-duranium-build
 # 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、edk2-mt6789、u-boot-mtk-g99）
 ./scripts/setup_workspace.sh
 
-# 3. 编译全部 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums）
-#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux，已内置全栈树内 CONNSYS Wi-Fi/BT/GPS、mt6789-vdec/mt6789-venc 硬件编解码、VM_BIND v1.8 与 GPU 时间戳，零本地补丁、零树外模块)
-#    - opengps-mtk (开源 MediaTek CONNSYS GPS 定位引擎，含 MT6789 最小 FE08 共存配置与 Geoclue NMEA socket 补丁)
+# 3. 编译全部 aarch64 软件包（核心仓直接拉取 cpday11-dev GitHub 归档并校验 sha512sums）
+#    - linux-postmarketos-mediatek-g99 (cpday11-dev/linux，已内置全栈树内 CONNSYS Wi-Fi/BT/GPS、mt6789-vdec/mt6789-venc 硬件编解码、Type-C OTG/5V VBUS 与 UPM6922 修复、CCCI 6-DLCI CMUX、VM_BIND v1.8 与 GPU 时间戳，零本地补丁、零树外模块)
 #    - mesa-vulkan-panfrost (cpday11-dev/mali-panvk，宿主机 musl 版 PanVK Valhall v9 JM / Mali-G57 Vulkan 1.4 驱动)
 #    - panvk_glibc_out (build_panvk_glibc.sh 交叉编译的 Ubuntu 24.04 glibc 版 libvulkan_panfrost.so，供 nura-tricks Steam/DXVK 容器使用)
-#    - modemmanager (cpday11-dev/ModemManager)
+#    - cable-uhid-bridge (caBLE v2 FIDO2/WebAuthn 通行密钥桥接)
+#    - discover (6.8.4-r1，含 SystemdSysupdateBackend 进度/刷新修复与 SystemdSysupdateNotifier 后台更新检测插件)
+#    - modemmanager (cpday11-dev/ModemManager，内置 mtk-ccci 插件与双卡 VoLTE/eUICC 修复)
 #    - nura-oobe (cpday11-dev/nura-oobe)
 #    - nura-tricks (cpday11-dev/nura-tricks)
+#    - opengps-mtk (0_git20261110-r2，开源 MediaTek CONNSYS GPS 定位引擎，含 MT6789 RF/PLL/协议修复、Wi-Fi/蓝牙共存、离线 BRDC 缓存与 Geoclue NMEA socket 补丁)
 #    - plasma-nm (cpday11-dev/plasma-nm)
 #    - plasma-mobile (cpday11-dev/plasma-mobile)
-#    - device-coolpad-cpday11
+#    - postmarketos-ui-plasma-mobile (6-r13，含 Wayland-only X11 代理守卫与 vvmd 去重)
+#    - device-coolpad-cpday11 (1-r36，含 PowerDevil POWERDEVIL_NO_DDCUTIL=1、双卡 VoLTE/IMS、eUICC AT 代理、自动 APN 等)
 ./scripts/build_packages.sh
 
 # 4. 编译默认 EDK2 / Project Mu UEFI（cpday11-dev/edk2-mt6789，自动拉取未修改的上游 submodule 并导出至 workspace/edk2_out/）
@@ -71,7 +74,7 @@ VBMETA_DIR=/path/to/avb_disabled_vbmeta_dir \
 
 产出位于：
 - 首刷线刷包：`workspace/nura-duranium-cpday11-<VER>-first-flash.zip`（及 `.sha256`）
-- OTA 分片目录：`workspace/duranium_out/out/ota/`（含 `.usr-arm64-verity.<uuid>.raw.zst`、`.usr-arm64.<uuid>.raw.zst`、`.efi`、`SHA256SUMS`、`SHA256SUMS.gpg`、`latest.json`）
+- OTA 分片目录：`workspace/duranium_out/out/ota/`（含 `.usr-arm64-verity.<uuid>.raw.zst`、`.usr-arm64.<uuid>.raw.zst`、`.efi`、`SHA256SUMS`、`SHA256SUMS.gpg`、`latest.json`、`eco.nura.duranium.cpday11.metainfo.xml`）
 
 ---
 
