@@ -34,6 +34,7 @@
 | --- | --- | --- |
 | [cpday11-dev/nura-duranium-build](https://github.com/cpday11-dev/nura-duranium-build) | `main` | 独立的一键工作区初始化、软件包/EDK2 & U-Boot/Duranium 镜像构建、LK KVM 补丁、首刷线刷包打包与 R2 OTA 发布脚本 |
 | [cpday11-dev/linux](https://github.com/cpday11-dev/linux) | `cpday11-7.4` | 主线 Linux 7.4 内核（Fork 自 `torvalds/linux`，含全栈树内 MT6789 CONNSYS Wi-Fi/蓝牙驱动、双摄 SENINF/CAMSV/SC5000CS/OV8856/GT9772、Panfrost `VM_BIND` v1.8、KVM VHE、CCCI/DPMAIF、深度待机支持） |
+| [cpday11-dev/Mu-Silicium](https://github.com/cpday11-dev/Mu-Silicium) | `cpday11` | 默认 LK 链式引导 EDK2 / Project Mu UEFI 固件（Fork 自 `Project-Silicium/Mu-Silicium`，保留全部上游 submodule 原始引用，内置 MT6789 UFS、LK FDT 修复、`super` 嵌套 GPT 识别、MT6358 RTC、UEFI Shell 与一键重启 Fastboot） |
 | [cpday11-dev/u-boot-mtk-g99](https://github.com/cpday11-dev/u-boot-mtk-g99) | `cpday11-chainload` | LK 链式引导 U-Boot（Fork 自 `mnnoee/u-boot-mtk-g99`，备用引导，默认首刷包已切换至 EDK2 UEFI） |
 | [cpday11-dev/mali-panvk](https://github.com/cpday11-dev/mali-panvk) | `cpday11` | Mesa PanVK Vulkan 1.4 驱动（Fork 自 `JimVulkan/mali-panvk`，含 Mali-G57 Valhall v9 JM 修复、Waiver #4936 软件绕过，实机 Vulkan CTS `1.4.7.2` 100% 通过） |
 | [cpday11-dev/ModemManager](https://github.com/cpday11-dev/ModemManager) | `cpday11` | 保留完整上游历史的 ModemManager，内置 MediaTek MT6789 CCCI 4G LTE 插件与 PDN/APN 稳定性修复 |

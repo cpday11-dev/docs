@@ -8,8 +8,8 @@
 
 推荐在 **x86_64 Linux**（Arch Linux / Ubuntu 24.04+ / Debian 13+）上编译，至少预留 40 GB 可用磁盘空间，并安装以下工具：
 
-- `git`、`python3`、`curl`、`zip`、`zstd`、`lz4`、`dtc`、`cpio`、`gzip`
-- `aarch64-linux-gnu-gcc`（交叉编译 U-Boot）
+- `git`、`python3`、`python3-venv`、`curl`、`zip`、`zstd`、`lz4`、`dtc`、`cpio`、`gzip`
+- `clang`、`lld`、`llvm`、`nasm`、`mono`（`mono-devel`）、`nuget`、`aarch64-linux-gnu-gcc`（交叉编译 EDK2 UEFI / U-Boot）
 - `qemu-user-static`（`/usr/bin/qemu-aarch64-static`，用于 `apk.static` / `pmbootstrap`）
 - `systemd-repart`、`ukify`（`systemd-ukify`）、`mkfs.erofs`（`erofs-utils`）、`dosfstools`、`gdisk`（`sgdisk`）、`cryptsetup`（`veritysetup`）、`gnupg`
 - `mkbootimg` / `mkdtboimg`（`android-tools`）
@@ -24,7 +24,7 @@
 git clone https://github.com/cpday11-dev/nura-duranium-build.git
 cd nura-duranium-build
 
-# 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、u-boot-mtk-g99）
+# 2. 初始化干净工作区（自动克隆 cpday11-dev/pmbootstrap、pmaports、Mu-Silicium、u-boot-mtk-g99）
 ./scripts/setup_workspace.sh
 
 # 3. 编译全部 aarch64 软件包（均直接拉取 cpday11-dev GitHub 仓库归档并校验 sha512sums）
@@ -39,8 +39,9 @@ cd nura-duranium-build
 #    - device-coolpad-cpday11
 ./scripts/build_packages.sh
 
-# 4. 准备 EDK2 UEFI boot_edk2_release.img 与 vendor_boot_edk2.img（或使用 legacy ./scripts/build_uboot.sh）
-#    将 EDK2 导出镜像放入 workspace/edk2_out/（或通过 EDK2_OUT 指定路径）
+# 4. 编译默认 EDK2 / Project Mu UEFI（cpday11-dev/Mu-Silicium，自动拉取未修改的上游 submodule 并导出至 workspace/edk2_out/）
+#    如需编译备用 U-Boot，可运行 ./scripts/build_uboot.sh
+./scripts/build_edk2.sh
 
 # 5. 生成 9.00 GiB 嵌套 GPT super_duranium.img、MTK 安全稀疏 super_duranium.simg、
 #    UKI 及 GPG 签名 systemd-sysupdate 分片 OTA（内置 zstd 回路 dm-verity 校验）
@@ -60,9 +61,8 @@ sudo OTA_GPG_HOME=/path/to/your-ota-gpg ./scripts/build_duranium.sh "$VER"
 # 对备份的原厂 lk_a.img 打入 KVM EL2 补丁
 ./scripts/patch_lk_kvm.py /path/to/stock_lk_a.img ./workspace/lk_kvm.img
 
-# 打包包含魔改 lk.img、EDK2 UEFI（boot_edk2.img / vendor_boot_edk2.img）、vbmeta*、
-# dtbo、init_boot、super_duranium.simg 与 userdata_init.img 的首刷 ZIP
-EDK2_OUT=/path/to/edk2/export \
+# 打包包含魔改 lk.img、EDK2 UEFI（自动读取 ./workspace/edk2_out/ 下的 boot_edk2_release.img 与 vendor_boot_edk2.img）、
+# vbmeta*、dtbo、init_boot、super_duranium.simg 与 userdata_init.img 的首刷 ZIP
 LK_KVM_IMG=./workspace/lk_kvm.img \
 VBMETA_DIR=/path/to/avb_disabled_vbmeta_dir \
   ./scripts/package_first_flash.sh "$VER"
