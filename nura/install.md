@@ -8,6 +8,7 @@
 - **首刷线刷包（含魔改 KVM `lk.img` 与 EDK2 UEFI）**：`nura-duranium-cpday11-20261226.0303-first-flash.zip`（`1,554,307,524` 字节 / `1.45 GiB`）
 - **首刷包 SHA-256**：`b2878695021438b7abbab41051fee7da5390be5b5ed38cd1864c743d81d5292d`
 - **Cloudflare R2 直链**：[nura-duranium-cpday11-20261226.0303-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/nura-duranium-cpday11-20261226.0303-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/nura-duranium-cpday11-20261226.0303-first-flash.zip.sha256)）
+- **GitHub Release**：[nura-duranium-20261226.0303](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261226.0303)
 - **在线 OTA 源（`systemd-sysupdate`）**：`https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/`（[`latest.json`](https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/latest.json) / [`metainfo.xml`](https://cpday11-ota.hcgstudio.com/nura/duranium/coolpad-cpday11/edge/immutable/plasma-mobile/eco.nura.duranium.cpday11.metainfo.xml)，`usrhash=117722927421341adf92e7f64f46e136b6acc4ec832ac8662b75dec7a4b5beba`，Ed25519 GPG 签名密钥指纹 `E5DA5799A2A1357510EEDEAAFB6140FAD5760500`）
 - **从零编译指南**：[build.md](build.md)
 
@@ -76,6 +77,7 @@
 2. 安装最新 [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools)（`fastboot` ≥ r35）。
 3. 下载首刷压缩包并校验 SHA-256：
    - R2 直链：[nura-duranium-cpday11-20261226.0303-first-flash.zip](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/nura-duranium-cpday11-20261226.0303-first-flash.zip)（[`.sha256`](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/nura-duranium-cpday11-20261226.0303-first-flash.zip.sha256)）
+   - GitHub Release：[nura-duranium-20261226.0303](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261226.0303)
 
 压缩包内包含全部必需镜像与跨平台脚本：
 

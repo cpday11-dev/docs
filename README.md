@@ -21,7 +21,7 @@
 
 | 系统 | 内核 / 基线 | 刷入指南 | 编译指南 | Release 下载 |
 | --- | --- | --- | --- | --- |
-| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA + EDK2 UEFI） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [20261226.0303 (R2)](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/nura-duranium-cpday11-20261226.0303-first-flash.zip) |
+| **Nura Duranium (Plasma Mobile)** | 主线 Linux 7.4（不可变 `/usr` + `dm-verity` + A/B OTA + EDK2 UEFI） | [nura/install.md](nura/install.md) | [nura/build.md](nura/build.md) | [nura-duranium-20261226.0303](https://github.com/cpday11-dev/ota/releases/tag/nura-duranium-20261226.0303) / [R2 直链](https://cpday11-ota.hcgstudio.com/nura/duranium/releases/nura-duranium-cpday11-20261226.0303-first-flash.zip) |
 | **PixelOS 17.2** | Android 17 QPR2 (SDK 37) / GKI `6.12.92-android16-6` | [pixelos/install.md](pixelos/install.md) | [build.md](build.md) | [pixelos-17.2-20261220](https://github.com/cpday11-dev/ota/releases/tag/pixelos-17.2-20261220) |
 
 ## 组织全部仓库一览
